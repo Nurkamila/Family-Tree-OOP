@@ -1,0 +1,204 @@
+@startuml Family Tree System
+
+' Enums
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+' Interfaces
+interface FamilyComponent {
+  + display(): String
+  + getChildren(): List<FamilyComponent>
+  + getPerson(): Person
+}
+
+interface TraversalStrategy {
+  + traverse(FamilyComponent): List<Person>
+}
+
+' Abstract Classes
+abstract class Person {
+  - id: String
+  - fullName: String
+  - gender: Gender
+  - birthYear: int
+  - deathYear: Integer
+  + Person(id, fullName, gender, birthYear, deathYear)
+  + {abstract} canMarry(): boolean
+  + {abstract} getLifeStage(): String
+  + getCurrentAge(): int
+  + isAlive(): boolean
+  + getId(): String
+  + getFullName(): String
+  + getGender(): Gender
+  + getBirthYear(): int
+  + getDeathYear(): Integer
+  + toString(): String
+}
+
+' Concrete Person Classes
+class Adult {
+  + Adult(id, fullName, gender, birthYear, deathYear)
+  + canMarry(): boolean
+  + getLifeStage(): String
+}
+
+class Minor {
+  + Minor(id, fullName, gender, birthYear, deathYear)
+  + canMarry(): boolean
+  + getLifeStage(): String
+}
+
+' Composite Pattern Classes
+class PersonNode {
+  - person: Person
+  - children: List<FamilyComponent>
+  + PersonNode(person)
+  + addChild(child: FamilyComponent): void
+  + display(): String
+  + getChildren(): List<FamilyComponent>
+  + getPerson(): Person
+  + getAllDescendants(): List<Person>
+}
+
+' Marriage Class
+class Marriage {
+  - person1: Person
+  - person2: Person
+  - marriageYear: int
+  - divorceYear: Integer
+  + Marriage(person1, person2, marriageYear)
+  + divorce(year: int): void
+  + isActive(): boolean
+  + getSpouse(person: Person): Person
+  + getPerson1(): Person
+  + getPerson2(): Person
+  + getMarriageYear(): int
+  + getDivorceYear(): Integer
+}
+
+' Factory Pattern
+class PersonFactory {
+  - idCounter: int
+  + createPerson(fullName, gender, birthYear, deathYear): Person
+  + resetIdCounter(): void
+}
+
+' Family Tree Management
+class FamilyTree {
+  - people: Map<String, Person>
+  - marriages: List<Marriage>
+  - familyStructure: Map<String, PersonNode>
+  - personFactory: PersonFactory
+  + addPerson(fullName, gender, birthYear, deathYear): Person
+  + addChild(parentId, childId): void
+  + addMarriage(person1Id, person2Id, marriageYear): void
+  + divorceMarriage(person1Id, person2Id, divorceYear): void
+  + getPerson(id: String): Person
+  + getAllPeople(): List<Person>
+  + findDescendants(personId): List<Person>
+  + findAncestors(personId): List<Person>
+  + getMarriages(personId): List<Marriage>
+  + traverse(strategy: TraversalStrategy): List<Person>
+}
+
+' Strategy Pattern Implementations
+class BFSTraversal {
+  + traverse(root: FamilyComponent): List<Person>
+}
+
+class DFSTraversal {
+  + traverse(root: FamilyComponent): List<Person>
+}
+
+' CLI Interface
+class CLI {
+  - familyTree: FamilyTree
+  - scanner: Scanner
+  + CLI(familyTree)
+  + start(): void
+  - displayMenu(): void
+  - handleMenuChoice(choice: int): void
+  - addPersonInteractive(): void
+  - addChildInteractive(): void
+  - addMarriageInteractive(): void
+  - divorceMarriageInteractive(): void
+  - searchPersonInteractive(): void
+  - displayTreeInteractive(): void
+}
+
+' Main Class
+class Main {
+  + {static} main(args: String[]): void
+}
+
+' Relationships
+Person <|-- Adult
+Person <|-- Minor
+Person --> Gender
+
+FamilyComponent <|.. PersonNode
+PersonNode o-- Person
+PersonNode o-- FamilyComponent
+
+Marriage --> Person
+
+PersonFactory ..> Person : <<creates>>
+PersonFactory ..> Adult : <<creates>>
+PersonFactory ..> Minor : <<creates>>
+
+FamilyTree --> PersonFactory
+FamilyTree o-- Person
+FamilyTree o-- Marriage
+FamilyTree o-- PersonNode
+FamilyTree --> TraversalStrategy : <<uses>>
+
+TraversalStrategy <|.. BFSTraversal
+TraversalStrategy <|.. DFSTraversal
+TraversalStrategy ..> FamilyComponent : <<uses>>
+
+CLI --> FamilyTree
+Main --> CLI
+Main --> FamilyTree
+
+' Pattern Identification Notes
+note top of FamilyComponent
+  <b>COMPOSITE PATTERN</b>
+  Component Interface
+end note
+
+note top of PersonNode
+  <b>COMPOSITE PATTERN</b>
+  Composite/Leaf
+  (manages children)
+end note
+
+note top of TraversalStrategy
+  <b>STRATEGY PATTERN</b>
+  Strategy Interface
+end note
+
+note bottom of BFSTraversal
+  <b>STRATEGY PATTERN</b>
+  Concrete Strategy
+end note
+
+note bottom of DFSTraversal
+  <b>STRATEGY PATTERN</b>
+  Concrete Strategy
+end note
+
+note right of FamilyTree
+  <b>STRATEGY PATTERN</b>
+  Context (uses strategy)
+end note
+
+note top of PersonFactory
+  <b>FACTORY PATTERN</b>
+  Creates Person objects
+  (Adult or Minor)
+end note
+
+@enduml
